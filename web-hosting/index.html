@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>吃谷记账本</title>
+    <meta name="description" content="吃谷记账本：记录周边名称、分类、购买时间、收货时间、定金、尾款、邮费和全款。" />
+    <meta name="theme-color" content="#f2e3d7" />
+    <style>
+      :root {
+        --panel: rgba(255, 252, 247, 0.9);
+        --panel-strong: #fffaf5;
+        --text: #3d2a22;
+        --muted: #7c6258;
+        --accent: #bc6c4c;
+        --accent-deep: #925039;
+        --accent-soft: rgba(188, 108, 76, 0.12);
+        --line: rgba(124, 98, 88, 0.18);
+        --danger: #b44444;
+        --shadow: 0 18px 45px rgba(97, 64, 49, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "STSong", "Songti SC", "Noto Serif SC", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top, rgba(255, 230, 216, 0.9), transparent 40%),
+          linear-gradient(180deg, #f9f1e9 0%, #f2e3d7 100%);
+      }
+
+      .shell {
+        width: min(1240px, calc(100% - 32px));
+        margin: 32px auto;
+        padding: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 28px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(16px);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 20px;
+        align-items: start;
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(2rem, 5vw, 3.6rem);
+        line-height: 1.05;
+      }
+
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-deep);
+        font-size: 0.92rem;
+      }
+
+      .stats {
+        display: grid;
+        gap: 14px;
+      }
+
+      .stat-card {
+        padding: 18px;
+        border-radius: 20px;
+        background: linear-gradient(145deg, rgba(255, 250, 245, 0.95), rgba(250, 237, 228, 0.82));
+        border: 1px solid var(--line);
+      }
+
+      .stat-card span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .stat-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 1.8rem;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 300px 360px 1fr;
+        gap: 24px;
+      }
+
+      .panel {
+        padding: 22px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel-strong);
+      }
+
+      .panel h2 {
+        margin: 0 0 6px;
+        font-size: 1.35rem;
+      }
+
+      .panel .hint {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 0.94rem;
+        line-height: 1.6;
+      }
+
+      form {
+        display: grid;
+        gap: 14px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        font-size: 0.95rem;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid rgba(146, 80, 57, 0.16);
+        border-radius: 14px;
+        font: inherit;
+        background: #fff;
+        color: var(--text);
+      }
+
+      input:focus,
+      select:focus {
+        outline: 2px solid rgba(188, 108, 76, 0.18);
+        border-color: var(--accent);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: 0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font: inherit;
+        cursor: pointer;
+        transition: transform 0.18s ease, opacity 0.18s ease, background 0.18s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .primary {
+        background: var(--accent);
+        color: #fff8f3;
+      }
+
+      .secondary {
+        background: rgba(146, 80, 57, 0.1);
+        color: var(--accent-deep);
+      }
+
+      .danger {
+        background: rgba(180, 68, 68, 0.1);
+        color: var(--danger);
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: end;
+        margin-bottom: 18px;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .filter-note {
+        margin: 10px 0 18px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 14px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      td strong {
+        font-size: 1rem;
+      }
+
+      .row-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .row-actions button {
+        padding: 8px 12px;
+        border-radius: 10px;
+      }
+
+      .empty {
+        padding: 36px 18px;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      .footnote {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .stack {
+        display: grid;
+        gap: 18px;
+      }
+
+      .category-tree {
+        display: grid;
+        gap: 8px;
+      }
+
+      .category-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 249, 244, 0.82);
+      }
+
+      .category-row.active {
+        border-color: rgba(188, 108, 76, 0.32);
+        background: rgba(188, 108, 76, 0.12);
+      }
+
+      .category-main {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .category-main button {
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+      }
+
+      .category-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .category-count {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .category-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .category-actions button {
+        padding: 7px 10px;
+        border-radius: 10px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-deep);
+        font-size: 0.82rem;
+      }
+
+      .date-cell {
+        color: var(--text);
+      }
+
+      .date-cell.pending {
+        color: #9a938e;
+      }
+
+      @media (max-width: 1080px) {
+        .layout {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .records-panel {
+          grid-column: 1 / -1;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .toolbar {
+          grid-template-columns: 1fr;
+        }
+
+        .toolbar-actions {
+          justify-content: stretch;
+        }
+
+        .toolbar-actions button {
+          flex: 1 1 160px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <div class="badge">吃谷记账本</div>
+          <h1>像整理文件夹一样整理你的周边购买记录。</h1>
+          <p>
+            现在可以按分类和子分类归档谷子，记录定金、尾款、邮费与全款，
+            也可以把清单导出成 CSV 或 Excel，方便备份、对账和继续整理。
+          </p>
+        </div>
+        <div class="stats">
+          <div class="stat-card">
+            <span>记录数量</span>
+            <strong id="item-count">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>分类数量</span>
+            <strong id="category-count">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>当前总花费</span>
+            <strong id="grand-total">¥0.00</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="panel stack">
+          <section>
+            <h2>分类文件夹</h2>
+            <p class="hint">先建主分类，再继续往下建子分类。点击分类可以筛选你的谷子清单。</p>
+            <div class="actions" style="margin-bottom: 14px;">
+              <button class="secondary" type="button" id="show-all-btn">查看全部</button>
+            </div>
+            <div class="category-tree" id="category-tree"></div>
+            <div class="empty" id="category-empty">还没有分类，先创建一个文件夹吧。</div>
+          </section>
+
+          <section>
+            <h2 id="category-form-title">新增分类</h2>
+            <p class="hint">子分类会挂在父分类下面，例如“妆面 > 睫毛”。</p>
+            <form id="category-form">
+              <input type="hidden" id="category-id" />
+              <label>
+                分类名称
+                <input id="category-name" type="text" placeholder="例如：头部、妆面、服装" required />
+              </label>
+              <label>
+                父分类
+                <select id="category-parent">
+                  <option value="">作为顶级分类</option>
+                </select>
+              </label>
+              <div class="actions">
+                <button class="primary" type="submit" id="category-submit-btn">保存分类</button>
+                <button class="secondary" type="button" id="category-reset-btn">清空表单</button>
+              </div>
+            </form>
+          </section>
+        </aside>
+
+        <aside class="panel">
+          <h2 id="form-title">新增记录</h2>
+          <p class="hint">填写金额后会自动计算全款；留空金额会按 0 处理。</p>
+          <form id="part-form">
+            <input type="hidden" id="part-id" />
+            <label>
+              所属分类
+              <select id="part-category">
+                <option value="">未分类</option>
+              </select>
+            </label>
+            <label>
+              周边名称
+              <input id="name" type="text" placeholder="例如：吧唧、立牌、拍立得、娃衣" required />
+            </label>
+            <label>
+              购买时间
+              <input id="purchaseDate" type="date" />
+            </label>
+            <label>
+              收货时间
+              <input id="deliveryDate" type="date" />
+            </label>
+            <label>
+              定金
+              <input id="deposit" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+            </label>
+            <label>
+              尾款
+              <input id="finalPayment" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+            </label>
+            <label>
+              邮费
+              <input id="shipping" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+            </label>
+            <label>
+              全款
+              <input id="total" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly />
+            </label>
+            <div class="actions">
+              <button class="primary" type="submit" id="submit-btn">保存记录</button>
+              <button class="secondary" type="button" id="reset-btn">清空表单</button>
+            </div>
+          </form>
+        </aside>
+
+        <section class="panel records-panel">
+          <div class="toolbar">
+            <div>
+              <h2>周边清单</h2>
+              <p class="hint">支持分类筛选与名称搜索，也可以一键导出表格。</p>
+              <div class="filter-note" id="active-filter-note">当前查看：全部分类</div>
+            </div>
+            <div class="toolbar-actions">
+              <input id="search" type="search" placeholder="搜索周边名称" />
+              <button class="secondary" type="button" id="export-csv-btn">导出 CSV</button>
+              <button class="secondary" type="button" id="export-excel-btn">导出 Excel</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>分类</th>
+                  <th>名称</th>
+                  <th>购买时间</th>
+                  <th>收货时间</th>
+                  <th>定金</th>
+                  <th>尾款</th>
+                  <th>邮费</th>
+                  <th>全款</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="parts-body"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="empty-state">还没有记录，先添加第一条周边购买吧。</div>
+          <p class="footnote">提示：数据依然保存在浏览器本地；CSV 和 Excel 可用来做额外备份。</p>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const PARTS_STORAGE_KEY = "bjd-parts-tracker";
+      const CATEGORIES_STORAGE_KEY = "bjd-parts-categories";
+
+      const partForm = document.getElementById("part-form");
+      const formTitle = document.getElementById("form-title");
+      const submitBtn = document.getElementById("submit-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const searchInput = document.getElementById("search");
+      const partsBody = document.getElementById("parts-body");
+      const emptyState = document.getElementById("empty-state");
+      const countEl = document.getElementById("item-count");
+      const categoryCountEl = document.getElementById("category-count");
+      const grandTotalEl = document.getElementById("grand-total");
+      const activeFilterNote = document.getElementById("active-filter-note");
+      const exportCsvBtn = document.getElementById("export-csv-btn");
+      const exportExcelBtn = document.getElementById("export-excel-btn");
+
+      const categoryTree = document.getElementById("category-tree");
+      const categoryEmpty = document.getElementById("category-empty");
+      const showAllBtn = document.getElementById("show-all-btn");
+      const categoryForm = document.getElementById("category-form");
+      const categoryFormTitle = document.getElementById("category-form-title");
+      const categorySubmitBtn = document.getElementById("category-submit-btn");
+      const categoryResetBtn = document.getElementById("category-reset-btn");
+
+      const partFields = {
+        id: document.getElementById("part-id"),
+        categoryId: document.getElementById("part-category"),
+        name: document.getElementById("name"),
+        purchaseDate: document.getElementById("purchaseDate"),
+        deliveryDate: document.getElementById("deliveryDate"),
+        deposit: document.getElementById("deposit"),
+        finalPayment: document.getElementById("finalPayment"),
+        shipping: document.getElementById("shipping"),
+        total: document.getElementById("total"),
+      };
+
+      const categoryFields = {
+        id: document.getElementById("category-id"),
+        name: document.getElementById("category-name"),
+        parentId: document.getElementById("category-parent"),
+      };
+
+      const readNumber = (value) => {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+      };
+
+      const formatCurrency = (value) =>
+        new Intl.NumberFormat("zh-CN", {
+          style: "currency",
+          currency: "CNY",
+          minimumFractionDigits: 2,
+        }).format(value);
+
+      const parseLocalDate = (value) => {
+        if (!value) {
+          return null;
+        }
+
+        const [year, month, day] = value.split("-").map(Number);
+        if (!year || !month || !day) {
+          return null;
+        }
+
+        return new Date(year, month - 1, day);
+      };
+
+      const getTodayLocal = () => {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      };
+
+      const formatDate = (value) => {
+        const date = parseLocalDate(value);
+        if (!date) {
+          return "-";
+        }
+
+        const shortYear = String(date.getFullYear()).slice(-2);
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${shortYear}.${month}.${day}`;
+      };
+
+      const isDeliveryPending = (value) => {
+        const date = parseLocalDate(value);
+        if (!date) {
+          return false;
+        }
+
+        return date > getTodayLocal();
+      };
+
+      const escapeHtml = (value) =>
+        String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+
+      const loadCollection = (key, fallback = []) => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key));
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch {
+          return fallback;
+        }
+      };
+
+      let parts = loadCollection(PARTS_STORAGE_KEY).map((part) => ({
+        id: part.id || crypto.randomUUID(),
+        categoryId: part.categoryId || "",
+        name: String(part.name || ""),
+        purchaseDate: part.purchaseDate || "",
+        deliveryDate: part.deliveryDate || "",
+        deposit: readNumber(part.deposit),
+        finalPayment: readNumber(part.finalPayment),
+        shipping: readNumber(part.shipping),
+        total: readNumber(part.total || readNumber(part.deposit) + readNumber(part.finalPayment) + readNumber(part.shipping)),
+      }));
+
+      let categories = loadCollection(CATEGORIES_STORAGE_KEY).map((category) => ({
+        id: category.id || crypto.randomUUID(),
+        name: String(category.name || ""),
+        parentId: category.parentId || "",
+      }));
+
+      let activeCategoryId = "";
+
+      const saveParts = () => {
+        localStorage.setItem(PARTS_STORAGE_KEY, JSON.stringify(parts));
+      };
+
+      const saveCategories = () => {
+        localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories));
+      };
+
+      const calculateTotal = () =>
+        readNumber(partFields.deposit.value) +
+        readNumber(partFields.finalPayment.value) +
+        readNumber(partFields.shipping.value);
+
+      const updateTotalField = () => {
+        partFields.total.value = calculateTotal().toFixed(2);
+      };
+
+      const getCategoryMap = () => new Map(categories.map((category) => [category.id, category]));
+
+      const getCategoryPath = (categoryId) => {
+        if (!categoryId) {
+          return "未分类";
+        }
+
+        const map = getCategoryMap();
+        const names = [];
+        let currentId = categoryId;
+        let guard = 0;
+
+        while (currentId && guard < 50) {
+          const current = map.get(currentId);
+          if (!current) {
+            break;
+          }
+          names.unshift(current.name);
+          currentId = current.parentId;
+          guard += 1;
+        }
+
+        return names.length ? names.join(" / ") : "未分类";
+      };
+
+      const getDescendantIds = (categoryId) => {
+        const ids = new Set([categoryId]);
+        let changed = true;
+
+        while (changed) {
+          changed = false;
+          categories.forEach((category) => {
+            if (category.parentId && ids.has(category.parentId) && !ids.has(category.id)) {
+              ids.add(category.id);
+              changed = true;
+            }
+          });
+        }
+
+        return ids;
+      };
+
+      const getFilteredParts = () => {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const scope = activeCategoryId ? getDescendantIds(activeCategoryId) : null;
+
+        return parts.filter((part) => {
+          const matchesKeyword = part.name.toLowerCase().includes(keyword);
+          const matchesCategory = scope ? scope.has(part.categoryId) : true;
+          return matchesKeyword && matchesCategory;
+        });
+      };
+
+      const downloadFile = (filename, content, type, prependBom = false) => {
+        const blob = new Blob([prependBom ? "\uFEFF" : "", content], { type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const toCsvValue = (value) => `"${String(value).replaceAll('"', '""')}"`;
+
+      const exportRows = () =>
+        getFilteredParts().map((part) => ({
+          category: getCategoryPath(part.categoryId),
+          name: part.name,
+          purchaseDate: formatDate(part.purchaseDate),
+          deliveryDate: formatDate(part.deliveryDate),
+          deposit: part.deposit.toFixed(2),
+          finalPayment: part.finalPayment.toFixed(2),
+          shipping: part.shipping.toFixed(2),
+          total: part.total.toFixed(2),
+        }));
+
+      const exportCsv = () => {
+        const rows = exportRows();
+        const header = ["分类", "名称", "购买时间", "收货时间", "定金", "尾款", "邮费", "全款"];
+        const body = rows.map((row) =>
+          [
+            row.category,
+            row.name,
+            row.purchaseDate,
+            row.deliveryDate,
+            row.deposit,
+            row.finalPayment,
+            row.shipping,
+            row.total,
+          ]
+            .map(toCsvValue)
+            .join(",")
+        );
+
+        downloadFile(
+          "chigu-jizhangben-export.csv",
+          [header.map(toCsvValue).join(","), ...body].join("\n"),
+          "text/csv;charset=utf-8;",
+          true
+        );
+      };
+
+      const exportExcel = () => {
+        const rows = exportRows()
+          .map(
+            (row) => `
+              <tr>
+                <td>${escapeHtml(row.category)}</td>
+                <td>${escapeHtml(row.name)}</td>
+                <td>${escapeHtml(row.purchaseDate)}</td>
+                <td>${escapeHtml(row.deliveryDate)}</td>
+                <td>${escapeHtml(row.deposit)}</td>
+                <td>${escapeHtml(row.finalPayment)}</td>
+                <td>${escapeHtml(row.shipping)}</td>
+                <td>${escapeHtml(row.total)}</td>
+              </tr>
+            `
+          )
+          .join("");
+
+        const html = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:x="urn:schemas-microsoft-com:office:excel"
+                xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+              <meta charset="UTF-8" />
+            </head>
+            <body>
+              <table border="1">
+                <thead>
+                  <tr>
+                    <th>分类</th>
+                    <th>名称</th>
+                    <th>购买时间</th>
+                    <th>收货时间</th>
+                    <th>定金</th>
+                    <th>尾款</th>
+                    <th>邮费</th>
+                    <th>全款</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </body>
+          </html>
+        `;
+
+        downloadFile("chigu-jizhangben-export.xls", html, "application/vnd.ms-excel;charset=utf-8;", true);
+      };
+
+      const resetPartForm = () => {
+        partForm.reset();
+        partFields.id.value = "";
+        partFields.categoryId.value = "";
+        partFields.purchaseDate.value = "";
+        partFields.deliveryDate.value = "";
+        partFields.total.value = "0.00";
+        formTitle.textContent = "新增记录";
+        submitBtn.textContent = "保存记录";
+      };
+
+      const resetCategoryForm = () => {
+        categoryForm.reset();
+        categoryFields.id.value = "";
+        categoryFields.parentId.value = "";
+        categoryFormTitle.textContent = "新增分类";
+        categorySubmitBtn.textContent = "保存分类";
+      };
+
+      const fillPartForm = (part) => {
+        partFields.id.value = part.id;
+        partFields.categoryId.value = part.categoryId || "";
+        partFields.name.value = part.name;
+        partFields.purchaseDate.value = part.purchaseDate || "";
+        partFields.deliveryDate.value = part.deliveryDate || "";
+        partFields.deposit.value = part.deposit;
+        partFields.finalPayment.value = part.finalPayment;
+        partFields.shipping.value = part.shipping;
+        partFields.total.value = part.total.toFixed(2);
+        formTitle.textContent = "编辑记录";
+        submitBtn.textContent = "更新记录";
+        partFields.name.focus();
+      };
+
+      const fillCategoryForm = (category) => {
+        categoryFields.id.value = category.id;
+        categoryFields.name.value = category.name;
+        categoryFields.parentId.value = category.parentId || "";
+        categoryFormTitle.textContent = "编辑分类";
+        categorySubmitBtn.textContent = "更新分类";
+        categoryFields.name.focus();
+      };
+
+      const renderCategoryOptions = () => {
+        const options = categories
+          .map(
+            (category) =>
+              `<option value="${category.id}">${escapeHtml(getCategoryPath(category.id))}</option>`
+          )
+          .join("");
+
+        partFields.categoryId.innerHTML = `<option value="">未分类</option>${options}`;
+
+        const editingId = categoryFields.id.value;
+        const parentOptions = categories
+          .filter((category) => category.id !== editingId)
+          .map(
+            (category) =>
+              `<option value="${category.id}">${escapeHtml(getCategoryPath(category.id))}</option>`
+          )
+          .join("");
+
+        categoryFields.parentId.innerHTML = `<option value="">作为顶级分类</option>${parentOptions}`;
+      };
+
+      const buildTree = (parentId = "") =>
+        categories
+          .filter((category) => category.parentId === parentId)
+          .sort((left, right) => left.name.localeCompare(right.name, "zh-CN"))
+          .map((category) => ({
+            ...category,
+            children: buildTree(category.id),
+          }));
+
+      const renderCategoryTree = (nodes, depth = 0) =>
+        nodes
+          .map((node) => {
+            const descendantIds = getDescendantIds(node.id);
+            const count = parts.filter((part) => descendantIds.has(part.categoryId)).length;
+
+            return `
+              <div class="category-node">
+                <div class="category-row ${activeCategoryId === node.id ? "active" : ""}" style="margin-left: ${depth * 16}px;">
+                  <div class="category-main">
+                    <button type="button" data-action="filter-category" data-id="${node.id}">
+                      <span class="category-name">${escapeHtml(node.name)}</span>
+                    </button>
+                    <span class="category-count">${count} 项</span>
+                  </div>
+                  <div class="category-actions">
+                    <button class="secondary" type="button" data-action="edit-category" data-id="${node.id}">编辑</button>
+                    <button class="danger" type="button" data-action="delete-category" data-id="${node.id}">删除</button>
+                  </div>
+                </div>
+                ${node.children.length ? renderCategoryTree(node.children, depth + 1) : ""}
+              </div>
+            `;
+          })
+          .join("");
+
+      const render = () => {
+        const filtered = getFilteredParts();
+        const tree = buildTree();
+
+        renderCategoryOptions();
+
+        categoryTree.innerHTML = renderCategoryTree(tree);
+        categoryEmpty.hidden = categories.length > 0;
+
+        partsBody.innerHTML = filtered
+          .map(
+            (part) => `
+              <tr>
+                <td><span class="pill">${escapeHtml(getCategoryPath(part.categoryId))}</span></td>
+                <td><strong>${escapeHtml(part.name)}</strong></td>
+                <td class="date-cell">${escapeHtml(formatDate(part.purchaseDate))}</td>
+                <td class="date-cell ${isDeliveryPending(part.deliveryDate) ? "pending" : ""}">${escapeHtml(formatDate(part.deliveryDate))}</td>
+                <td>${formatCurrency(part.deposit)}</td>
+                <td>${formatCurrency(part.finalPayment)}</td>
+                <td>${formatCurrency(part.shipping)}</td>
+                <td>${formatCurrency(part.total)}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="secondary" type="button" data-action="edit" data-id="${part.id}">编辑</button>
+                    <button class="danger" type="button" data-action="delete" data-id="${part.id}">删除</button>
+                  </div>
+                </td>
+              </tr>
+            `
+          )
+          .join("");
+
+        const activeFilterText = activeCategoryId ? getCategoryPath(activeCategoryId) : "全部分类";
+        activeFilterNote.textContent = `当前查看：${activeFilterText}`;
+        emptyState.hidden = filtered.length > 0;
+        countEl.textContent = String(parts.length);
+        categoryCountEl.textContent = String(categories.length);
+        grandTotalEl.textContent = formatCurrency(parts.reduce((sum, part) => sum + part.total, 0));
+      };
+
+      ["deposit", "finalPayment", "shipping"].forEach((key) => {
+        partFields[key].addEventListener("input", updateTotalField);
+      });
+
+      partForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const record = {
+          id: partFields.id.value || crypto.randomUUID(),
+          categoryId: partFields.categoryId.value,
+          name: partFields.name.value.trim(),
+          purchaseDate: partFields.purchaseDate.value,
+          deliveryDate: partFields.deliveryDate.value,
+          deposit: readNumber(partFields.deposit.value),
+          finalPayment: readNumber(partFields.finalPayment.value),
+          shipping: readNumber(partFields.shipping.value),
+          total: calculateTotal(),
+        };
+
+        if (!record.name) {
+          partFields.name.focus();
+          return;
+        }
+
+        const index = parts.findIndex((part) => part.id === record.id);
+        if (index >= 0) {
+          parts[index] = record;
+        } else {
+          parts.unshift(record);
+        }
+
+        saveParts();
+        render();
+        resetPartForm();
+      });
+
+      categoryForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const record = {
+          id: categoryFields.id.value || crypto.randomUUID(),
+          name: categoryFields.name.value.trim(),
+          parentId: categoryFields.parentId.value,
+        };
+
+        if (!record.name) {
+          categoryFields.name.focus();
+          return;
+        }
+
+        if (record.parentId === record.id) {
+          return;
+        }
+
+        const index = categories.findIndex((category) => category.id === record.id);
+        if (index >= 0) {
+          const descendants = getDescendantIds(record.id);
+          if (record.parentId && descendants.has(record.parentId)) {
+            return;
+          }
+          categories[index] = record;
+        } else {
+          categories.push(record);
+        }
+
+        saveCategories();
+        render();
+        resetCategoryForm();
+      });
+
+      resetBtn.addEventListener("click", resetPartForm);
+      categoryResetBtn.addEventListener("click", () => {
+        resetCategoryForm();
+        renderCategoryOptions();
+      });
+
+      searchInput.addEventListener("input", render);
+      showAllBtn.addEventListener("click", () => {
+        activeCategoryId = "";
+        render();
+      });
+
+      exportCsvBtn.addEventListener("click", exportCsv);
+      exportExcelBtn.addEventListener("click", exportExcel);
+
+      partsBody.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) {
+          return;
+        }
+
+        const id = button.dataset.id;
+        const action = button.dataset.action;
+        const part = parts.find((item) => item.id === id);
+        if (!part) {
+          return;
+        }
+
+        if (action === "edit") {
+          fillPartForm(part);
+        }
+
+        if (action === "delete") {
+          parts = parts.filter((item) => item.id !== id);
+          saveParts();
+          render();
+          if (partFields.id.value === id) {
+            resetPartForm();
+          }
+        }
+      });
+
+      categoryTree.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) {
+          return;
+        }
+
+        const id = button.dataset.id;
+        const action = button.dataset.action;
+        const category = categories.find((item) => item.id === id);
+        if (!category) {
+          return;
+        }
+
+        if (action === "filter-category") {
+          activeCategoryId = id;
+          render();
+        }
+
+        if (action === "edit-category") {
+          fillCategoryForm(category);
+          renderCategoryOptions();
+        }
+
+        if (action === "delete-category") {
+          const hasChildren = categories.some((item) => item.parentId === id);
+          const hasParts = parts.some((part) => part.categoryId === id);
+
+          if (hasChildren || hasParts) {
+            return;
+          }
+
+          categories = categories.filter((item) => item.id !== id);
+          if (activeCategoryId === id) {
+            activeCategoryId = "";
+          }
+          saveCategories();
+          render();
+          if (categoryFields.id.value === id) {
+            resetCategoryForm();
+          }
+        }
+      });
+
+      updateTotalField();
+      render();
+    </script>
+  </body>
+</html>
